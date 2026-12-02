@@ -1,4 +1,5 @@
 ---
+import { getSiteInfo } from "../lib/data/site";
 // Pure presentation — every value here is already resolved (absolute URLs,
 // a final title string, a real hex for theme-color). BaseLayout does the
 // resolving (canonical from Astro.url, title-template, OG image fallback
@@ -18,6 +19,11 @@ export interface Props {
   noindex?: boolean;
 }
 const { title, description, canonical, ogImage, ogImageWidth, ogImageHeight, ogImageAlt, ogType = "website", themeColor, noindex } = Astro.props;
+const { practiceName } = await getSiteInfo();
+// og:image:type from the file extension (scrapers such as Facebook/LinkedIn use it with secure_url)
+const ogImageType = ({ png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif" } as Record<string, string>)[
+  ogImage.split("?")[0].split(".").pop()?.toLowerCase() ?? ""
+];
 ---
 <title>{title}</title>
 <meta name="description" content={description} />
@@ -37,7 +43,11 @@ const { title, description, canonical, ogImage, ogImageWidth, ogImageHeight, ogI
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
 <meta property="og:type" content={ogType} />
+<meta property="og:site_name" content={practiceName} />
+<meta property="og:locale" content="en_US" />
 <meta property="og:image" content={ogImage} />
+{ogImage.startsWith("https://") && <meta property="og:image:secure_url" content={ogImage} />}
+{ogImageType && <meta property="og:image:type" content={ogImageType} />}
 {ogImageWidth && <meta property="og:image:width" content={String(ogImageWidth)} />}
 {ogImageHeight && <meta property="og:image:height" content={String(ogImageHeight)} />}
 {ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}

@@ -17,6 +17,9 @@ from bs4 import BeautifulSoup
 
 sys.stdout.reconfigure(encoding="utf-8")
 WF = "client-docs/webflow/blog.json"
+# the call-tracking number from src/data/site.ts, in the same form phoneHref() builds
+_site = open("src/data/site.ts", encoding="utf-8").read()
+TEL = "tel:" + re.sub(r"[^\d+]", "", (re.search(r'callTrackingNumber: "([^"]+)"', _site) or re.search(r'phoneNumber: "([^"]+)"', _site)).group(1))
 LIVE = "client-docs/live/blog"
 OUT = "src/content/blog"
 downloads = []
@@ -57,7 +60,7 @@ def rich(html):
     html = re.sub(r"https?://(?:www\.)?franklinvethospital\.com(?=/)", "", html)
     # the posts dial the practice in four spellings ("(828) 369 8080", "+18283698080", ...): one number, one form,
     # the same tel: href phoneHref(site) builds (check:links allows a single number site-wide)
-    html = re.sub(r'href="tel:[^"]*"', 'href="tel:8283698080"', html)
+    html = re.sub(r'href="tel:[^"]*"', f'href="{TEL}"', html)
     return CDN.sub(local_cms, html)
 
 

@@ -84,11 +84,20 @@ const canonicalUrl = canonical ?? toAbsolute(pagePath(Astro.url.pathname));
 // in place per client; no code change needed, per direct instruction).
 // A collection page's cover (ImageMetadata) is cropped to the 1200×630
 // social-card size as a JPEG instead of sharing the raw full-size photo.
-const ogCrop = ogImage && typeof ogImage !== "string"
-  ? await getImage({ src: ogImage, width: 1200, height: 630, fit: "cover", format: "jpg", quality: 80 })
+// A cover smaller than 1200×630 is cropped to the same 1.91:1 shape at its own size (images aren't
+// upscaled), and og:image:width/height report the real size, so scrapers never see mismatched dimensions.
+const ogCropSize =
+  ogImage && typeof ogImage !== "string"
+    ? (() => {
+        const width = Math.min(1200, ogImage.width, Math.floor((ogImage.height * 1200) / 630));
+        return { width, height: Math.round((width * 630) / 1200) };
+      })()
+    : undefined;
+const ogCrop = ogImage && typeof ogImage !== "string" && ogCropSize
+  ? await getImage({ src: ogImage, width: ogCropSize.width, height: ogCropSize.height, fit: "cover", format: "jpg", quality: 80 })
   : undefined;
 const resolvedOgImage = toAbsolute(ogCrop?.src ?? (typeof ogImage === "string" ? ogImage : "/og-default.png"));
-const ogImageSize = ogCrop || !ogImage ? { width: 1200, height: 630 } : undefined;
+const ogImageSize = ogCrop ? ogCropSize : !ogImage ? { width: 1200, height: 630 } : undefined;
 const resolvedOgImageAlt = ogImageAlt ?? (ogImage ? undefined : site.practiceName);
 
 // Preview build: SITE_URL (astro.config.mjs) points the build at a host other

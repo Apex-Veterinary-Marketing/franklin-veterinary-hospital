@@ -83,6 +83,8 @@ export interface SiteInfo {
 export const siteInfo: SiteInfo = {
   practiceName: "Franklin Veterinary Hospital",
   phoneNumber: "(828) 369-8080",
+  // Call-tracking line (given by the agency 2026-12-02): every tel: link dials it (phoneHref).
+  callTrackingNumber: "+18283698080",
   email: "franklinvethospital@gmail.com",
   address: "2947 Georgia Rd",
   addressLine2: "Franklin, NC 28734",

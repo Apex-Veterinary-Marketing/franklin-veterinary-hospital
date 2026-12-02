@@ -22,6 +22,9 @@ const siteOrigin = Astro.site ?? new URL("https://example.com");
       description="The page you are looking for doesn't exist or has been moved."
       canonical={new URL("/404", siteOrigin).href}
       ogImage={new URL("/og-default.png", siteOrigin).href}
+      ogImageWidth={1200}
+      ogImageHeight={630}
+      ogImageAlt="Franklin Veterinary Hospital"
       noindex
     />
     <link href="https://app-assets.website-files.com/css/webflow-https-errors.webflow.css" rel="stylesheet" type="text/css" />
