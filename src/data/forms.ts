@@ -47,5 +47,16 @@
 // placeholder instead — safe to fill these in one at a time during client
 // intake, never blocks a build.
 export const gravityFormEmbeds: Record<string, string> = {
+  // Franklin's forms on the agency's onboarding site, each duplicated from its "[PRACTICE] - …" template;
+  // notifications go to franklinvethospital@gmail.com, each with a Gravity PDF named like the form.
+  // The replica's pages embed them directly in src/ported/ (scripts/port-home.py GF_EMBEDS); these keys
+  // are for the Skeleton components that look embeds up by name.
+  // 1142: Franklin Veterinary Hospital - Appointment Request Form (Contact Us; hidden there, as on the live site)
+  "appointment-request": `<iframe class="gfiframe" src="//onboarding.apexveterinarymarketing.com/gfembed/?f=1142" width="100%" height="500" frameborder="0" loading="lazy" title="Appointment request form"></iframe>`,
+  // 1143: Franklin Veterinary Hospital - General Request Form (service-page sidebars; hidden there, as live)
+  "general-information-request": `<iframe class="gfiframe" src="//onboarding.apexveterinarymarketing.com/gfembed/?f=1143" width="100%" height="500" frameborder="0" loading="lazy" title="General request form"></iframe>`,
+  contact: `<iframe class="gfiframe" src="//onboarding.apexveterinarymarketing.com/gfembed/?f=1143" width="100%" height="500" frameborder="0" loading="lazy" title="Contact form"></iframe>`,
+  // 1144: Franklin Veterinary Hospital - How'd We Do? Form (the "How did we do?" widget, every page)
+  "reputation-feedback": `<iframe class="gfiframe" src="//onboarding.apexveterinarymarketing.com/gfembed/?f=1144" width="100%" height="500" frameborder="0" loading="lazy" title="How'd we do? feedback form"></iframe>`,
   // contact: `<iframe src="https://example.com/embed/contact-form/" title="Contact form" loading="lazy" style="width:100%;border:0;min-height:32rem;"></iframe>`,
 };

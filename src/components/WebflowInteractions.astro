@@ -8,8 +8,8 @@
 //   * featured-service check marks (Lottie, played once when scrolled into view)
 //   * home gallery lightbox
 //   * "How did we do?" review widget (a-17 ... a-24)
-//   * Webflow-native forms: they post to Webflow's own form service, which doesn't exist off
-//     Webflow; until each is wired to a real endpoint a submit shows the form's failure message.
+//   * forms: Gravity Forms iframes from the agency's onboarding site (resizer script below); any
+//     Webflow-native form left would show its failure message on submit (Webflow's service is gone)
 ---
 
 <style is:global>
@@ -345,6 +345,13 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && rm?.classList.contains("is-open")) closeRm();
   });
+
+  // ---------- Gravity Forms iframes (the agency's resizer script, as on the agency's other client sites) ----------
+  if (document.querySelector("iframe.gfiframe")) {
+    const gf = document.createElement("script");
+    gf.src = "//onboarding.apexveterinarymarketing.com/wp-content/plugins/gravity-forms-iframe-master/assets/scripts/gfembed.min.js";
+    document.body.appendChild(gf);
+  }
 
   // ---------- Webflow-native forms (not connected yet) ----------
   document.querySelectorAll<HTMLFormElement>('form[id^="wf-form-"]').forEach((form) => {

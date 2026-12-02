@@ -115,6 +115,29 @@ for el in body.find_all(True):
     if el.get("style"):
         el["style"] = fix_urls(el["style"])
 
+# Webflow-native forms -> the practice's Gravity Forms on the agency's onboarding site (iframes; the
+# resizer script is loaded by WebflowInteractions.astro). The wrapper classes stay, so a form the live
+# site hides (.hide / .display-none) stays hidden. Keep in sync with src/data/forms.ts.
+GF_EMBEDS = {
+    "wf-form-Lead-Appointment-Request": (1142, "Appointment request form"),
+    "email-form": (1143, "General request form"),
+    "wf-form-Reputation-Management": (1144, "How'd we do? feedback form"),
+}
+for form in body.find_all("form"):
+    if form.get("id") not in GF_EMBEDS:
+        continue
+    gf_id, title = GF_EMBEDS[form["id"]]
+    wform = form.find_parent(class_="w-form")
+    embed = soup.new_tag("div", attrs={"class": "w-embed w-iframe gf-embed"})
+    embed.append(soup.new_tag("iframe", attrs={
+        "class": "gfiframe", "src": f"//onboarding.apexveterinarymarketing.com/gfembed/?f={gf_id}",
+        "width": "100%", "height": "500", "frameborder": "0", "loading": "lazy", "title": title}))
+    header = form.select_one(":scope > .rm-modal-header")  # the review widget keeps its own heading
+    wform.clear()
+    if header:
+        wform.append(header)
+    wform.append(embed)
+
 # hero poster lives on a different Webflow site id: fix_urls handles any website-files host
 children = [c for c in body.children if getattr(c, "name", None)]
 # Franklin's layout: .navbar (header) / .main-wrapper (page) / .footer (+ mobile call bar, review widget)
