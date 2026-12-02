@@ -1,0 +1,357 @@
+---
+// Behaviour for the markup ported from the live Webflow site (www.franklinvethospital.com),
+// replacing webflow.js + its interactions (IX2). Everything hooks onto the live class names;
+// the interactions were decoded from the live page chunk with scripts/parse-ix2.py
+// (client-docs/live/ix2.json):
+//   * header: dropdown menus (click, data-hover="false"), mobile menu (w-nav, collapse <= 991px)
+//   * scroll-in presets: .bounce-up-N / .slide-left-N / .slide-right-N (slideInBottom/Left/Right)
+//   * featured-service check marks (Lottie, played once when scrolled into view)
+//   * home gallery lightbox
+//   * "How did we do?" review widget (a-17 ... a-24)
+//   * Webflow-native forms: they post to Webflow's own form service, which doesn't exist off
+//     Webflow; until each is wired to a real endpoint a submit shows the form's failure message.
+---
+
+<style is:global>
+  /* review widget (a-24 open, a-17 close, a-20 like, a-21 dislike, a-18/a-19 option hover, a-22/a-23 social hover) */
+  .rm-wrapper.main.is-open { display: flex; opacity: 1; animation: motion-fade-in var(--motion-duration-ix-out) var(--motion-ease) both; }
+  .rm-wrapper.main.is-open .rm-modal { animation: rm-pop var(--motion-duration-ix-out) var(--motion-ease) both; }
+  @keyframes rm-pop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
+  [data-rm-state="like"] .rm-content._1, [data-rm-state="dislike"] .rm-content._1 { display: none; opacity: 0; }
+  [data-rm-state="like"] .rm-content._2, [data-rm-state="dislike"] .rm-content._3 { display: flex; animation: motion-fade-in var(--motion-duration-ix-out) var(--motion-ease) both; }
+  [data-rm-state="like"] .rm-pet.neutral, [data-rm-state="dislike"] .rm-pet.neutral { display: none; }
+  [data-rm-state="like"] .rm-pet.happy, [data-rm-state="dislike"] .rm-pet.sad { display: inline-block; }
+  @media (min-width: 992px) {
+    .rm-options-image, .rm-social-icon-wrapper { transition: transform var(--motion-duration-ix-lift) var(--motion-ease); }
+    .rm-options-link-block:hover .rm-options-image { transform: scale(1.1); }
+    .rm-social-link-block:hover .rm-social-icon-wrapper { transform: scale(1.1); }
+  }
+
+  /* Webflow form states */
+  .w-form-done, .w-form-fail { display: none; }
+  form.is-hidden { display: none; }
+  .w-form.show-done .w-form-done, .w-form.show-fail .w-form-fail { display: block; }
+
+  /* lightbox (same look as Webflow's) */
+  .lb { position: fixed; inset: 0; z-index: 2100; background: var(--lightbox-backdrop); display: flex; align-items: center; justify-content: center; animation: motion-fade-in var(--motion-duration-slow) var(--motion-ease) both; }
+  .lb[hidden] { display: none; }
+  .lb__img { max-width: 86vw; max-height: 86vh; width: auto; height: auto; display: block; }
+  .lb__btn { position: absolute; background: none; border: 0; color: var(--pure-white); cursor: pointer; opacity: 0.7; font-size: 40px; line-height: 1; padding: 0.5em; }
+  .lb__btn:hover { opacity: 1; }
+  .lb__close { top: 0; right: 0; font-size: 32px; }
+  .lb__prev { left: 0; top: 50%; transform: translateY(-50%); }
+  .lb__next { right: 0; top: 50%; transform: translateY(-50%); }
+  .lb__count { position: absolute; bottom: 1em; left: 0; right: 0; text-align: center; color: var(--pure-white); font-size: 14px; opacity: 0.7; }
+</style>
+
+<div class="lb" hidden data-lightbox-viewer role="dialog" aria-modal="true" aria-label="Image viewer">
+  <img class="lb__img" alt="" data-lb-img />
+  <button type="button" class="lb__btn lb__close" aria-label="Close" data-lb-close>&times;</button>
+  <button type="button" class="lb__btn lb__prev" aria-label="Previous image" data-lb-prev>&lsaquo;</button>
+  <button type="button" class="lb__btn lb__next" aria-label="Next image" data-lb-next>&rsaquo;</button>
+  <div class="lb__count" data-lb-count></div>
+</div>
+
+<script>
+  // ---------- dropdowns (webflow.js w-dropdown, data-hover="false": click) ----------
+  const setOpen = (dd: Element, open: boolean) => {
+    dd.classList.toggle("w--open", open);
+    const toggle = dd.querySelector(":scope > .w-dropdown-toggle");
+    const list = dd.querySelector(":scope > .w-dropdown-list");
+    toggle?.classList.toggle("w--open", open);
+    list?.classList.toggle("w--open", open);
+    toggle?.setAttribute("aria-expanded", String(open));
+  };
+  document.querySelectorAll<HTMLElement>(".w-dropdown-toggle").forEach((t) => {
+    t.setAttribute("role", "button");
+    t.setAttribute("tabindex", "0");
+    t.setAttribute("aria-expanded", "false");
+    const flip = () => {
+      const dd = t.closest(".w-dropdown");
+      if (!dd) return;
+      const open = !dd.classList.contains("w--open");
+      setOpen(dd, open);
+      // like webflow.js: opening one closes its open siblings
+      if (open) dd.parentElement?.querySelectorAll(":scope > .w-dropdown.w--open").forEach((o) => o !== dd && setOpen(o, false));
+    };
+    t.addEventListener("click", flip);
+    t.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); }
+      if (e.key === "Escape") { const dd = t.closest(".w-dropdown"); if (dd) setOpen(dd, false); }
+    });
+  });
+  document.addEventListener("click", (e) => {
+    document.querySelectorAll(".w-dropdown.w--open").forEach((dd) => {
+      if (!dd.contains(e.target as Node)) setOpen(dd, false);
+    });
+  });
+
+  // ---------- mobile menu (webflow.js w-nav: data-collapse="medium", data-animation="default", 400ms ease) ----------
+  const nav = document.querySelector<HTMLElement>(".navbar.w-nav");
+  const menu = nav?.querySelector<HTMLElement>(".w-nav-menu") ?? null;
+  const button = nav?.querySelector<HTMLElement>(".w-nav-button") ?? null;
+  const menuHome = menu?.parentElement;
+  const menuNext = menu?.nextSibling ?? null;
+  const desktop = window.matchMedia("(min-width: 992px)");
+  // webflow.js creates the (empty, hidden) menu overlay as soon as it loads; the menu moves into it while open
+  const overlayEl = document.createElement("div");
+  overlayEl.className = "w-nav-overlay";
+  overlayEl.setAttribute("data-wf-ignore", "");
+  nav?.appendChild(overlayEl);
+  let overlay: HTMLElement | null = null;
+  // classes webflow.js adds to the menu's links/dropdowns while it is open (they stack the links)
+  const markOpen = (on: boolean) => {
+    menu?.querySelectorAll(".w-nav-link").forEach((l) => l.classList.toggle("w--nav-link-open", on));
+    menu?.querySelectorAll(".w-dropdown").forEach((d) => d.classList.toggle("w--nav-dropdown-open", on));
+    menu?.querySelectorAll(".w-dropdown-toggle").forEach((d) => d.classList.toggle("w--nav-dropdown-toggle-open", on));
+    menu?.querySelectorAll(".w-dropdown-list").forEach((d) => d.classList.toggle("w--nav-dropdown-list-open", on));
+  };
+  const openMenu = () => {
+    if (!nav || !menu || !button) return;
+    overlay = overlayEl;
+    overlay.appendChild(menu);
+    menu.setAttribute("data-nav-menu-open", "");
+    markOpen(true);
+    overlay.style.display = "block";
+    const h = menu.offsetHeight;
+    overlay.style.height = `${document.documentElement.scrollHeight}px`; // webflow.js: the overlay covers the page below the bar
+    menu.style.transition = "none";
+    menu.style.transform = `translateY(-${h}px)`;
+    void menu.getBoundingClientRect(); // commit the off-screen start position, then slide in
+    menu.style.transition = "transform 400ms ease";
+    menu.style.transform = "translateY(0px)";
+    button.classList.add("w--open");
+    button.setAttribute("aria-expanded", "true");
+  };
+  const closeMenu = (instant = false) => {
+    if (!menu || !button || !overlay) return;
+    let finished = false;
+    const done = () => {
+      if (finished) return;
+      finished = true;
+      menu.removeAttribute("data-nav-menu-open");
+      markOpen(false);
+      menu.style.transform = "";
+      menu.style.transition = "";
+      menuHome?.insertBefore(menu, menuNext);
+      overlayEl.style.display = "";
+      overlayEl.style.height = "";
+      overlay = null;
+    };
+    button.classList.remove("w--open");
+    button.setAttribute("aria-expanded", "false");
+    if (instant) return done();
+    menu.style.transform = `translateY(-${menu.offsetHeight}px)`;
+    window.setTimeout(done, 420);
+  };
+  button?.setAttribute("role", "button");
+  button?.setAttribute("tabindex", "0");
+  button?.setAttribute("aria-label", "menu");
+  button?.setAttribute("aria-expanded", "false");
+  button?.addEventListener("click", () => (overlay ? closeMenu() : openMenu()));
+  button?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); button.click(); }
+  });
+  // webflow.js: a click on the overlay outside the menu closes it
+  overlayEl.addEventListener("click", (e) => { if (overlay && !menu?.contains(e.target as Node)) closeMenu(); });
+  desktop.addEventListener("change", () => closeMenu(true));
+
+  // ---------- scroll-in presets (IX2 SLIDE_EFFECT, every breakpoint) ----------
+  // From 100px away and transparent, over 1s outQuart, after the event's delay, once the element is
+  // `offset`% into the viewport. Classes with two events (e.g. .bounce-up-1: 0%/400ms and 10%/200ms)
+  // settle on the first one to fire; the end state is the same.
+  const OUT_QUART = "cubic-bezier(0.165, 0.84, 0.44, 1)";
+  const PRESETS: [string, "bottom" | "left" | "right", number, number][] = [
+    [".bounce-up-1", "bottom", 400, 0],
+    [".bounce-up-2", "bottom", 400, 10],
+    [".bounce-up-3", "bottom", 600, 10],
+    [".slide-left-1", "left", 600, 0],
+    [".slide-left-2", "left", 400, 10],
+    [".slide-left-3", "left", 600, 10],
+    [".slide-right-1", "right", 600, 0],
+    [".slide-right-2", "right", 400, 10],
+    [".slide-right-3", "right", 600, 10],
+  ];
+  const FROM = { bottom: "translate3d(0px, 100px, 0px)", left: "translate3d(-100px, 0px, 0px)", right: "translate3d(100px, 0px, 0px)" };
+  for (const [sel, dir, delay, offset] of PRESETS) {
+    document.querySelectorAll<HTMLElement>(sel).forEach((el) => {
+      el.style.opacity = "0";
+      el.style.transform = FROM[dir];
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((en) => en.isIntersecting)) return;
+          io.disconnect();
+          window.setTimeout(() => {
+            el.style.transition = `transform 1000ms ${OUT_QUART}, opacity 1000ms ${OUT_QUART}`;
+            el.style.opacity = "1";
+            el.style.transform = "translate3d(0px, 0px, 0px)";
+          }, delay);
+        },
+        { rootMargin: `0px 0px -${offset}% 0px` }
+      );
+      io.observe(el);
+    });
+  }
+
+  // ---------- featured-service check marks (IX2 PLUGIN_LOTTIE_EFFECT on scroll into view) ----------
+  const lotties = [...document.querySelectorAll<HTMLElement>(".featured-service-box-icon-lottie")];
+  if (lotties.length) {
+    import("lottie-web/build/player/lottie_light").then(({ default: lottie }) => {
+      lotties.forEach((box) => {
+        const anim = lottie.loadAnimation({ container: box, renderer: "svg", loop: false, autoplay: false, path: "/lottie/check.json" });
+        anim.addEventListener("DOMLoaded", () => anim.goToAndStop(0, true));
+        const io = new IntersectionObserver((entries) => {
+          if (!entries.some((en) => en.isIntersecting)) return;
+          io.disconnect();
+          const play = () => anim.goToAndPlay(0, true);
+          if (anim.isLoaded) play();
+          else anim.addEventListener("DOMLoaded", play);
+        });
+        io.observe(box);
+      });
+    });
+  }
+
+  // ---------- page header fade (IX2 e-44 fadeIn on .page-header: 0% into view, 100ms delay) ----------
+  document.querySelectorAll<HTMLElement>(".page-header").forEach((el) => {
+    el.style.opacity = "0";
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((en) => en.isIntersecting)) return;
+      io.disconnect();
+      window.setTimeout(() => {
+        el.style.transition = `opacity 1000ms ${OUT_QUART}`;
+        el.style.opacity = "1";
+      }, 100);
+    });
+    io.observe(el);
+  });
+
+  // ---------- FAQ accordions (a-11 open on the 1st click, a-12 close on the 2nd; answers start hidden) ----------
+  document.querySelectorAll<HTMLElement>(".faq-trigger").forEach((trigger) => {
+    const contents = [...trigger.querySelectorAll<HTMLElement>(".faq-content")];
+    const header = trigger.querySelector<HTMLElement>(".faq-header");
+    let open = false;
+    const paint = () => contents.forEach((c) => (c.style.display = open ? "block" : "none"));
+    paint();
+    header?.setAttribute("role", "button");
+    header?.setAttribute("tabindex", "0");
+    header?.setAttribute("aria-expanded", "false");
+    const flip = () => { open = !open; paint(); header?.setAttribute("aria-expanded", String(open)); };
+    trigger.addEventListener("click", flip);
+    header?.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+  });
+
+  // ---------- team bios (a-27: "Learn more" shows the sibling .team-bio-more, 500ms fade; a-28: its "close" hides it) ----------
+  document.querySelectorAll<HTMLElement>(".team-bio-more").forEach((el) => { el.style.display = "none"; el.style.opacity = "0"; });
+  document.addEventListener("click", (e) => {
+    const t = e.target as Element;
+    const open = t.closest?.<HTMLElement>(".read-bio");
+    if (open) {
+      e.preventDefault();
+      open.parentElement?.querySelectorAll<HTMLElement>(":scope > .team-bio-more").forEach((more) => {
+        more.style.transition = "none";
+        more.style.display = "flex";
+        void more.offsetHeight;
+        more.style.transition = "opacity 500ms ease";
+        more.style.opacity = "1";
+      });
+      return;
+    }
+    const close = t.closest?.<HTMLElement>(".button.button-light");
+    const more = close?.closest<HTMLElement>(".team-bio-more");
+    if (close && more) {
+      e.preventDefault();
+      more.style.transition = "none";
+      more.style.display = "none";
+      more.style.opacity = "0";
+    }
+  });
+
+  // ---------- lightbox ----------
+  const viewer = document.querySelector<HTMLElement>("[data-lightbox-viewer]");
+  const lbImg = viewer?.querySelector<HTMLImageElement>("[data-lb-img]");
+  const lbCount = viewer?.querySelector<HTMLElement>("[data-lb-count]");
+  let group: HTMLAnchorElement[] = [];
+  let lbIndex = 0;
+  let lastFocus: HTMLElement | null = null;
+  const showLb = (i: number) => {
+    if (!lbImg || !group.length) return;
+    lbIndex = (i + group.length) % group.length;
+    lbImg.src = group[lbIndex].getAttribute("href") || "";
+    if (lbCount) lbCount.textContent = group.length > 1 ? `${lbIndex + 1} / ${group.length}` : "";
+    viewer?.querySelectorAll<HTMLElement>("[data-lb-prev],[data-lb-next]").forEach((b) => (b.hidden = group.length < 2));
+  };
+  const closeLb = () => {
+    if (viewer) viewer.hidden = true;
+    document.body.classList.remove("has-open-modal");
+    lastFocus?.focus();
+  };
+  document.addEventListener("click", (e) => {
+    const a = (e.target as Element).closest?.<HTMLAnchorElement>("a[data-lightbox]");
+    if (!a || !viewer) return;
+    e.preventDefault();
+    const name = a.dataset.lightbox;
+    group = name && name !== "single" ? [...document.querySelectorAll<HTMLAnchorElement>(`a[data-lightbox="${CSS.escape(name)}"]`)] : [a];
+    lastFocus = a;
+    viewer.hidden = false;
+    document.body.classList.add("has-open-modal");
+    showLb(group.indexOf(a));
+    viewer.querySelector<HTMLElement>("[data-lb-close]")?.focus();
+  });
+  viewer?.addEventListener("click", (e) => {
+    const t = e.target as Element;
+    if (t.closest("[data-lb-prev]")) return showLb(lbIndex - 1);
+    if (t.closest("[data-lb-next]")) return showLb(lbIndex + 1);
+    if (t.closest("[data-lb-close]") || t === viewer) closeLb();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (viewer && !viewer.hidden) {
+      if (e.key === "Escape") closeLb();
+      if (e.key === "ArrowLeft") showLb(lbIndex - 1);
+      if (e.key === "ArrowRight") showLb(lbIndex + 1);
+    }
+  });
+  // Webflow lightboxes with no items do nothing on the live site
+  document.querySelectorAll<HTMLAnchorElement>("a.w-lightbox:not([data-lightbox])").forEach((a) =>
+    a.addEventListener("click", (e) => e.preventDefault())
+  );
+
+  // ---------- review widget ("How did we do?") ----------
+  const rm = document.querySelector<HTMLElement>(".rm-wrapper.main");
+  const resetRm = () => rm?.removeAttribute("data-rm-state");
+  const closeRm = () => {
+    rm?.classList.remove("is-open");
+    resetRm();
+    document.body.classList.remove("has-open-modal");
+  };
+  document.addEventListener("click", (e) => {
+    const t = e.target as Element;
+    if (t.closest?.(".rm-trigger")) {
+      e.preventDefault();
+      resetRm();
+      rm?.classList.add("is-open");
+      document.body.classList.add("has-open-modal");
+      return;
+    }
+    if (!rm) return;
+    const option = t.closest?.(".rm-options-link-block");
+    if (option && rm.contains(option)) {
+      e.preventDefault();
+      rm.setAttribute("data-rm-state", option.classList.contains("dislike") ? "dislike" : "like");
+      return;
+    }
+    if (t.closest?.(".rm-modal .close") || t === rm) closeRm();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && rm?.classList.contains("is-open")) closeRm();
+  });
+
+  // ---------- Webflow-native forms (not connected yet) ----------
+  document.querySelectorAll<HTMLFormElement>('form[id^="wf-form-"]').forEach((form) => {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      form.closest(".w-form")?.classList.add("show-fail");
+      console.warn(`Form "${form.id}" is not connected to a form service yet (it posted to Webflow on the old site).`);
+    });
+  });
+</script>

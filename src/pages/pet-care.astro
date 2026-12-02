@@ -1,0 +1,8 @@
+---
+// Exact replica of pet-care on www.franklinvethospital.com: the live page's own markup
+// (src/ported/pet-care.html, made by scripts/port-home.py). Styles: webflow.css + site.css.
+import PortedPage from "../components/PortedPage.astro";
+import html from "../ported/pet-care.html?raw";
+---
+
+<PortedPage html={html} title={'Pet Care'} description={'We Provide Exceptional Veterinary Care Services in Franklin, NC. Call or Visit Us Today!'} />

@@ -38,7 +38,9 @@ const singleSitemap = {
       const indexable = all.filter((entry) => {
         const loc = entry.match(/<loc>([^<]+)<\/loc>/)?.[1];
         if (!loc) return false;
-        const file = path.join(out, decodeURI(new URL(loc).pathname), 'index.html');
+        // build.format "file": /faq -> faq.html, / -> index.html
+        const pathname = decodeURI(new URL(loc).pathname).replace(/\/$/, '');
+        const file = path.join(out, pathname ? `${pathname}.html` : 'index.html');
         if (!fs.existsSync(file)) return true;
         const html = fs.readFileSync(file, 'utf8');
         const noindex = /<meta name="robots" content="[^"]*noindex/i.test(html);
@@ -60,6 +62,19 @@ const singleSitemap = {
 
 export default defineConfig({
   site: siteUrl,
+  // Exact replica of a Webflow site: keep its URLs as they are (/contact-us, never /contact-us/). Pages
+  // build as contact-us.html, which Cloudflare's auto-trailing-slash serves at /contact-us.
+  build: { format: 'file' },
+  trailingSlash: 'never',
+  // Old Webflow URLs that change or are retired: old URL -> where it lives now (also in public/_redirects).
+  // Every live page URL is kept as is; only links that were already dead on the live site need one.
+  redirects: {
+    // linked from the footer's Services menu; the Webflow page is an unpublished draft (404 on the live site)
+    "/services/pet-ultrasounds-in-franklin": "/veterinary-services-in-franklin",
+    // linked from every service page's sidebar; the Webflow page is an unpublished draft (404 on the live
+    // site) — the emergency hospitals are listed on Resources
+    "/services/emergency-vet-care-in-franklin": "/resources",
+  },
   // sitemap() lists every route; singleSitemap turns that into /sitemap.xml,
   // which robots.txt (src/pages/robots.txt.ts) points to.
   integrations: [sitemap(), singleSitemap],

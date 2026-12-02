@@ -196,10 +196,10 @@ export function renderPost(post, body) {
   return `${buildFrontMatter(post)}\n${body}`;
 }
 
-/** siteInfo.url + BLOG_BASE + /<slug>/ — with the trailing slash, the canonical form (the
- *  sitemap and <link rel="canonical"> use it; Cloudflare redirects the bare form to it). */
+/** siteInfo.url + BLOG_BASE + /<slug> — without a trailing slash, the canonical form on this site
+ *  (it keeps the live Webflow URLs: astro.config build.format "file", trailingSlash "never"). */
 export function postUrl(siteUrl, blogBase, slug) {
-  return [String(siteUrl).replace(/\/+$/, ""), String(blogBase).replace(/^\/+|\/+$/g, ""), slug].filter(Boolean).join("/") + "/";
+  return [String(siteUrl).replace(/\/+$/, ""), String(blogBase).replace(/^\/+|\/+$/g, ""), slug].filter(Boolean).join("/");
 }
 
 /** Exact, case-insensitive match against a comma-separated list (BLOG_PUBLISHERS). */

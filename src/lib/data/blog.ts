@@ -1,4 +1,5 @@
 import { getCollection, getEntry, type CollectionEntry } from "astro:content";
+import blogOrder from "./blogOrder.json";
 
 // Scheduled publishing. A post is live once its pubDate has passed at BUILD
 // time; future-dated posts are drafts, left out of every page, the sitemap,
@@ -18,9 +19,16 @@ export function isPublished(post: CollectionEntry<"blog">, now = new Date()) {
   return !post.data.draft && post.data.pubDate.getTime() <= now.getTime();
 }
 
+// Newest first. Posts imported from the old Webflow site that share a date keep the live list's
+// order (blogOrder.json: the live /blog page, top to bottom); new posts sort by date as usual.
+const liveOrder = new Map<string, number>(blogOrder.map((slug, i) => [slug, i]));
 export async function getAllPosts() {
   const posts = await getCollection("blog", (post) => showScheduled || isPublished(post));
-  return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+  return posts.sort(
+    (a, b) =>
+      b.data.pubDate.valueOf() - a.data.pubDate.valueOf() ||
+      (liveOrder.get(a.id) ?? -1) - (liveOrder.get(b.id) ?? -1)
+  );
 }
 export async function getPostBySlug(slug: string) {
   const post = await getEntry("blog", slug);

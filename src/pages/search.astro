@@ -1,28 +1,64 @@
 ---
-// Minimal placeholder — a real client-side or server-backed search index
-// is future work (out of scope per Skeleton-Build-Spec.md §13); this page
-// exists so the /search route resolves per the routing map (§5).
+// Site search. The live Webflow site has no search page (/search is a 404 there); this one is
+// built from the site's own inner-page pattern (.top-wrapper page header, white sections, the
+// live form/button/blog-list classes) so it looks like the rest of the replica. It searches
+// /search-index.json in the browser (pages + blog posts). Not indexed by search engines.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../components/PageHeaderBanner.astro";
 ---
 
-<BaseLayout title="Search">
-  <PageHeaderBanner heading="Search" />
-  <div class="page-section">
-    <form class="search-form" role="search">
-      <label for="search-input" class="sr-only">Search</label>
-      <input id="search-input" type="search" name="q" placeholder="Search the site&hellip;" />
-      <button type="submit">Search</button>
-    </form>
-    <p class="search-note">Search results aren't wired up yet — this is a placeholder page.</p>
+<BaseLayout title="Search I Franklin Veterinary Hospital" titleTemplate="full" description="Search the Franklin Veterinary Hospital website." noindex breadcrumb="Search">
+  <div class="top-wrapper"><div class="page-header"><div class="container w-container"><h1 class="page-ttitle">Search</h1></div></div></div>
+  <div class="main-wrapper">
+    <div class="white-section">
+      <div class="container narrow w-container">
+        <form class="search-form" role="search" action="/search" data-search-form>
+          <label for="search-input" class="sr-only">Search the site</label>
+          <input id="search-input" class="text-field-2 w-input" type="search" name="q" placeholder="Search…" maxlength="256" />
+          <input type="submit" class="button button-light w-button" value="Search" />
+        </form>
+        <div class="search-status" data-search-status aria-live="polite"></div>
+        <div class="search-results" data-search-results></div>
+      </div>
+    </div>
   </div>
 </BaseLayout>
 
+<script>
+  type Page = { url: string; title: string; description: string; text: string; kind: string };
+  const input = document.querySelector<HTMLInputElement>("#search-input");
+  const status = document.querySelector<HTMLElement>("[data-search-status]");
+  const results = document.querySelector<HTMLElement>("[data-search-results]");
+  const q = new URLSearchParams(location.search).get("q")?.trim() ?? "";
+  if (input) input.value = q;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  if (q && results && status) {
+    status.textContent = "Searching…";
+    fetch("/search-index.json")
+      .then((r) => r.json())
+      .then((pages: Page[]) => {
+        const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+        const scored = pages
+          .map((p) => {
+            const title = p.title.toLowerCase(), body = `${p.description} ${p.text}`.toLowerCase();
+            if (!words.every((w) => title.includes(w) || body.includes(w))) return null;
+            return { p, score: words.reduce((n, w) => n + (title.includes(w) ? 10 : 0) + body.split(w).length - 1, 0) };
+          })
+          .filter((x): x is { p: Page; score: number } => !!x)
+          .sort((a, b) => b.score - a.score);
+        status.textContent = scored.length ? `${scored.length} result${scored.length === 1 ? "" : "s"} for “${q}”` : `No results for “${q}”.`;
+        results.innerHTML = scored
+          .map(({ p }) => `<div class="search-result"><h2 class="blog-title"><a href="${esc(p.url)}">${esc(p.title)}</a></h2><div class="blog-summary">${esc(p.description)}</div></div>`)
+          .join("");
+      })
+      .catch(() => (status.textContent = "Search is unavailable right now."));
+  }
+</script>
+
 <style>
-  .page-section { max-width: 40rem; margin-inline: auto; padding: var(--space-xl) var(--space-md); }
-  .search-form { display: flex; gap: var(--space-sm); }
-  .search-form input { flex: 1; padding: var(--space-sm); border: 1px solid var(--light-grey); border-radius: var(--radius-sm); }
-  .search-form button { padding: var(--space-sm) var(--space-lg); background: var(--cta); color: var(--on-cta); border: 0; border-radius: var(--radius-sm); cursor: pointer; transition: background-color var(--motion-duration-fast) var(--motion-ease); }
-  .search-form button:hover { background: var(--cta-hover); }
-  .search-note { color: var(--text-muted); font-size: var(--font-size-sm); margin-block-start: var(--space-md); }
+  .search-form { display: flex; gap: var(--space-sm); margin-block-end: var(--space-lg); }
+  .search-form .w-input { flex: 1; margin-bottom: 0; }
+  .search-status { margin-block-end: var(--space-md); }
+  .search-result { margin-block-end: var(--space-lg); }
+  .search-result a { color: inherit; text-decoration: none; }
+  .search-result a:hover { text-decoration: underline; }
 </style>

@@ -56,6 +56,8 @@ export interface SiteInfo {
   footerAbout?: string; // ~160-char practice blurb, Footer's About Us column
   cityState?: string; // "[CITY, ST]" display string
   googleWidgetId?: string;
+  gtmId?: string; // Google Tag Manager container id (rendered by GoogleTagManager.astro); from the live site's head custom code
+  metaPixelId?: string; // Meta (Facebook) Pixel id, from the live site's head custom code
   // UserWay accessibility-widget account id. Optional override only — leave
   // unset to use the agency's own company-wide account (E6izlREqK3, baked
   // into AccessibilityWidget.astro as the default); set this only if a
@@ -76,36 +78,34 @@ export interface SiteInfo {
   businessSchemaType?: string | string[];
 }
 
-// Placeholder example data — replace during client intake. Kept non-empty
-// so components/pages have something real to render while the skeleton is
-// being built and reviewed.
+// Franklin's Webflow site (2021 build) has no Practice Information CMS record: these values come
+// from the live site (header/footer/contact copy, head custom code, footer review-widget code).
 export const siteInfo: SiteInfo = {
-  practiceName: "[Practice Name]",
-  phoneNumber: "(000) 000-0000",
-  email: "hello@example.com",
-  address: "123 Main St",
-  addressLine2: "[City, ST 00000]",
-  bookingUrl: "/appointment-request",
-  bookingLabel: "Book Now",
-  cityState: "[City, ST]",
-  hours: "<p>Mon&ndash;Fri: 8am&ndash;6pm<br>Sat: 9am&ndash;1pm<br>Sun: Closed</p>",
-  // Exactly 160 characters — replace during client intake with real copy.
-  footerAbout:
-    "[Practice Name] provides compassionate, high-quality veterinary care for dogs, cats, and other companion animals throughout [City, ST] and the surrounding area.",
-  // Example values — replace during client intake. Kept non-empty (same
-  // reasoning as the other placeholder fields above) so ReputationWidget's
-  // "leave a public review" stage actually has links to render instead of
-  // silently filtering all three out.
-  googleReviewsLink: "https://g.page/r/example/review",
-  facebookReviewsLink: "https://www.facebook.com/example/reviews",
-  yelpReviewLink: "https://www.yelp.com/biz/example",
-  googleRating: 4.8, // example value — matches the real V2 export's placeholder rating
-  googleReviewCount: 120, // example value only, not sourced from anywhere real
-  url: "https://example.com", // REPLACE with the real domain before launch — see the field comment above
-  // Placeholder mark + wordmark (scripts/generate-logo-placeholders.mjs) —
-  // proves Header's crossfade renders end-to-end. REPLACE both with the
-  // client's real logo files before launch (same public/ paths, or update
-  // these to point at new ones).
-  logoWhite: "/logo-white.svg",
-  logoColor: "/logo-color.svg",
+  practiceName: "Franklin Veterinary Hospital",
+  phoneNumber: "(828) 369-8080",
+  email: "franklinvethospital@gmail.com",
+  address: "2947 Georgia Rd",
+  addressLine2: "Franklin, NC 28734",
+  addressLocality: "Franklin",
+  addressRegion: "NC",
+  postalCode: "28734",
+  addressLink: "https://goo.gl/maps/hiaRDtcBo9C8Qce38",
+  cityState: "Franklin, NC",
+  bookingUrl: "/contact-us",
+  bookingLabel: "Contact Us",
+  hours: "<p>Mon, Weds, Thurs, &amp; Fri: 8:30 AM - 5:30 PM<br>Tues: 8:30 AM - 12:00 PM<br>Closed for lunch 1:00 - 2:00 PM</p>",
+  afterHours: "<p>Please call our main phone number at (828) 369-8080, or contact MedVet Animal Emergency Hospital, 677 Brevard Road, Asheville, NC 28806, (828) 665-4399, or South Asheville Veterinary Emergency &amp; Specialty, 1836 Hendersonville Road, Asheville, NC 28803, (828) 210-8285.</p>",
+  openingHoursSpecification: [
+    { dayOfWeek: ["Monday", "Wednesday", "Thursday", "Friday"], opens: "08:30", closes: "17:30" },
+    { dayOfWeek: ["Tuesday"], opens: "08:30", closes: "12:00" },
+  ],
+  mapEmbedLink: "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d13051.589846251216!2d-83.3979047!3d35.1342323!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0xb3f03042349672c8!2sFranklin%20Veterinary%20Hospital%2C%20PA!5e0!3m2!1sen!2sgt!4v1628912616349!5m2!1sen!2sgt",
+  googleReviewsLink: "https://search.google.com/local/writereview?placeid=ChIJ1RSR08IlWYgRyHKWNEIw8LM",
+  yelpReviewLink: "https://www.yelp.com/biz/franklin-veterinary-hospital-pa-franklin",
+  googleWidgetId: "ChIJ1RSR08IlWYgRyHKWNEIw8LM",
+  footerAbout: "Franklin Veterinary Hospital provides caring, down-to-earth, up-to-date veterinary care for dogs and cats in Franklin, NC.",
+  gtmId: "GTM-N6X9PX83",
+  url: "https://www.franklinvethospital.com",
+  logoColor: "/images/site/logo-color.svg",
+  logoWhite: "/images/site/logo-white.svg",
 };

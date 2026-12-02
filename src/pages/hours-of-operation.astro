@@ -1,0 +1,8 @@
+---
+// Exact replica of hours-of-operation on www.franklinvethospital.com: the live page's own markup
+// (src/ported/hours-of-operation.html, made by scripts/port-home.py). Styles: webflow.css + site.css.
+import PortedPage from "../components/PortedPage.astro";
+import html from "../ported/hours-of-operation.html?raw";
+---
+
+<PortedPage html={html} title={'Hours of Operation I Franklin Veterinary Hospital'} description={'Check Out Our Hours Of Operations. We Provide Exceptional Veterinary Care Services in Franklin, NC. Call or Visit Us Today!'} />

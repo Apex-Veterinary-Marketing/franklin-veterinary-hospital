@@ -7,55 +7,32 @@
 // something this endpoint can generate; see Plan.md §8.
 import type { APIRoute } from "astro";
 import { getSiteInfo } from "../lib/data/site";
-import { getAllServiceCategories } from "../lib/data/serviceCategories";
-import { getAllServices } from "../lib/data/services";
-import { stripHtml } from "../lib/utils/stripHtml";
-import { BLOG_BASE } from "../lib/data/blog";
+import { getSitePages } from "../lib/data/sitePages";
 
+// Franklin's services, team and info pages are static pages on the old Webflow site (no Services /
+// Doctors CMS collections), so this lists the site's real pages and posts (lib/data/sitePages).
 export const GET: APIRoute = async ({ site }) => {
   const base = site!;
   const url = (path: string) => new URL(path, base).href;
-
-  const [siteInfo, categories, services] = await Promise.all([
-    getSiteInfo(),
-    getAllServiceCategories(),
-    getAllServices(),
-  ]);
+  const [siteInfo, pages] = await Promise.all([getSiteInfo(), getSitePages()]);
 
   const lines: string[] = [];
   lines.push(`# ${siteInfo.practiceName}`);
   lines.push("");
-  // businessDescription describes a non-clinic business correctly; the
-  // generic line assumes a veterinary practice. getSiteInfo() has already
-  // removed a non-public street address.
   const summary = siteInfo.businessDescription || `Veterinary practice${siteInfo.cityState ? ` in ${siteInfo.cityState}` : ""}.`;
   const location = siteInfo.address || siteInfo.addressLine2;
   lines.push(`> ${summary}${location ? ` ${location}` : ""}${siteInfo.phoneNumber ? ` · ${siteInfo.phoneNumber}` : ""}`);
   lines.push("");
-
-  lines.push("## Pages");
-  lines.push(`- [Home](${url("/")})`);
-  lines.push(`- [Meet the Team](${url("/meet-the-team")})`);
-  lines.push(`- [Services](${url("/services")})`);
-  lines.push(`- [FAQ](${url("/faq")})`);
-  lines.push(`- [Contact](${url("/contact-us")})`);
-  lines.push(`- [Blog](${url(BLOG_BASE)})`);
-  lines.push("");
-
-  if (categories.length > 0) {
-    lines.push("## Services");
-    for (const category of categories) {
-      const inCategory = services.filter((s) => s.data.serviceCategory.some((ref) => ref.id === category.id));
-      if (inCategory.length === 0) continue;
-      lines.push(`### ${category.data.name}`);
-      for (const service of inCategory) {
-        const name = service.data.customName || service.data.name;
-        const summary = service.data.metaDescription || service.data.featuredText;
-        lines.push(`- [${name}](${url(`/services/${service.id}`)})${summary ? `: ${stripHtml(summary)}` : ""}`);
-      }
-    }
+  const section = (title: string, list: typeof pages) => {
+    if (!list.length) return;
+    lines.push(`## ${title}`);
+    for (const p of list) lines.push(`- [${p.title}](${url(p.url)})${p.description ? `: ${p.description}` : ""}`);
     lines.push("");
-  }
+  };
+  const isService = (u: string) => /^\/(services|surgery|dental-care)\//.test(u);
+  section("Pages", pages.filter((p) => p.kind === "page" && !isService(p.url)));
+  section("Services", pages.filter((p) => p.kind === "page" && isService(p.url)));
+  section("Blog", pages.filter((p) => p.kind === "post"));
 
   const body = lines.join("\n").trimEnd() + "\n";
   return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });

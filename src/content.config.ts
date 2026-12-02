@@ -81,6 +81,7 @@ const services = defineCollection({
         )
         .default([]),
       manualSchema: z.string().optional(),
+      order: z.number().optional(), // optional display order (ascending); services without one keep file order
     }),
 });
 

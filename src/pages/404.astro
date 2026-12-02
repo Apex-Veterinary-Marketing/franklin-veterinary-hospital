@@ -1,21 +1,42 @@
 ---
-// Gets a PageHeaderBanner like every other page (2026-09-08) — not just for
-// consistency, the sitewide header relies on a dark hero/banner behind it
-// to render its default transparent+white-text state legibly; a page with
-// no banner would show transparent-white nav text over a plain white body.
-import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../components/PageHeaderBanner.astro";
+// 404 — exact replica of the live site's 404, which is Webflow's own default error page (the
+// Webflow site never set a custom one). It is deliberately standalone (no BaseLayout): like the
+// live page it loads ONLY Webflow's error stylesheet — the site's own CSS would restyle it.
+// That stylesheet (and the Graphik font it uses) stays on Webflow's CDN, as on the live page: the
+// font is Webflow's licensed asset, so it is not copied into this repo. If the file ever goes away,
+// the page falls back to the system sans-serif and still works.
+import SeoHead from "../components/SeoHead.astro";
+import GoogleTagManager from "../components/GoogleTagManager.astro";
+
+const siteOrigin = Astro.site ?? new URL("https://example.com");
 ---
 
-<BaseLayout title="Page Not Found" noindex>
-  <PageHeaderBanner heading="404" />
-  <div class="not-found">
-    <p>Sorry, we couldn't find that page.</p>
-    <a href="/">Back to Home</a>
-  </div>
-</BaseLayout>
-
-<style>
-  .not-found { max-width: 32rem; margin-inline: auto; padding: var(--space-2xl) var(--space-md); text-align: center; }
-  .not-found a { color: var(--main); font-weight: 600; }
-</style>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <GoogleTagManager part="head" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <SeoHead
+      title="404 - Page not found"
+      description="The page you are looking for doesn't exist or has been moved."
+      canonical={new URL("/404", siteOrigin).href}
+      ogImage={new URL("/og-default.png", siteOrigin).href}
+      noindex
+    />
+    <link href="https://app-assets.website-files.com/css/webflow-https-errors.webflow.css" rel="stylesheet" type="text/css" />
+  </head>
+  <body>
+    <GoogleTagManager part="body" />
+    <div class="utility-wrapper">
+      <div class="utility-container">
+        <div class="text-mono">404</div>
+        <div class="utility-content">
+          <h1>Page not found<br /></h1>
+          <p>The page you are looking for doesn't exist or has been moved.</p>
+        </div>
+        <div></div>
+      </div>
+    </div>
+  </body>
+</html>

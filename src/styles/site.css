@@ -1,0 +1,68 @@
+/*
+ * SITE STYLES — Franklin Veterinary Hospital.
+ *
+ * The site is an exact replica of the client's Webflow build
+ * (www.franklinvethospital.com). Its stylesheet is ported by
+ * scripts/port-webflow-css.mjs into webflow.css (generated; don't edit).
+ * This file holds what that stylesheet can't:
+ *   1. the site's own custom code (the <head> <style> in Webflow's site settings)
+ *   2. the effects the live site gets from Webflow interactions (IX2) and
+ *      webflow.js — inline styles set by script there, CSS/JS here.
+ * (The UserWay position <style> is part of the live footer markup: src/ported/footer.html.)
+ * Breakpoints are Webflow's (991 / 767 / 479).
+ */
+
+/* ---------- 1. Webflow site custom code (head): paw bullets in rich text ---------- */
+.page-rt ul { padding-left: 0.5em; list-style: none; }
+.page-rt ul li { position: relative; padding-left: 2em; list-style: none; vertical-align: top; margin-top: 1em; margin-bottom: 1em; }
+.page-rt ul li::before {
+  content: url("/images/site/icon-paw2.svg");
+  position: absolute; top: -0.375em; bottom: auto; left: 0; right: auto; font-weight: bold; font-size: 2em; width: 0.6em;
+}
+.page-rt ul li:nth-child(odd)::before { content: url("/images/site/icon-paw.svg"); }
+
+/* ---------- 2. Interactions ---------- */
+/* Webflow dropdowns carry data-hover="false"; the Skeleton motion layer's [data-hover] utility must not apply to them. */
+.w-dropdown[data-hover] { transition: none; }
+.w-dropdown-toggle, .w-nav-button { cursor: pointer; }
+
+/* "How did we do?" widget: IX2 initial states (a-24 open: wrapper and modal transparent, modal at 80%). */
+.rm-wrapper.main { opacity: 0; }
+.rm-modal.main { opacity: 0; transform: scale(0.8); }
+/* Decorations rest hidden and fly in from below on hover (a-18 / a-19: desktop only, so they show as-is below 992px). */
+@media (min-width: 992px) {
+  .rm-option-deco-1, .rm-option-deco-2, .rm-option-deco-3 { opacity: 0; }
+  .rm-option-deco-1 { transform: translate(40px, 48px); }
+  .rm-option-deco-2 { transform: translate(0, 48px); }
+  .rm-option-deco-3 { transform: translate(-32px, 48px); }
+  .rm-option-deco-1, .rm-option-deco-2, .rm-option-deco-3 { transition: opacity var(--motion-duration-ix-out) var(--ix-ease-default); }
+  .rm-options-link-block:hover .rm-option-deco-1 { opacity: 1; animation: rm-deco-1 var(--motion-duration-ix-lift) var(--ix-ease-default) both; }
+  .rm-options-link-block:hover .rm-option-deco-2 { opacity: 1; animation: rm-deco-2 var(--motion-duration-ix-lift) var(--ix-ease-default) both; }
+  .rm-options-link-block:hover .rm-option-deco-3 { opacity: 1; animation: rm-deco-3 var(--motion-duration-ix-lift) var(--ix-ease-default) both; }
+}
+@keyframes rm-deco-1 { from { opacity: 0; transform: translate(40px, 48px); } to { opacity: 1; transform: none; } }
+@keyframes rm-deco-2 { from { opacity: 0; transform: translate(0, 48px); } to { opacity: 1; transform: none; } }
+@keyframes rm-deco-3 { from { opacity: 0; transform: translate(-32px, 48px); } to { opacity: 1; transform: none; } }
+/* "How did we do?" thank-you screens start transparent (IX2 initial state) and fade in. */
+.rm-content._2, .rm-content._3 { opacity: 0; }
+
+/* Service boxes and blog cards grow on hover (a-13 / a-14, a-15 / a-16: scale 1.05 over 500ms). */
+/* Webflow writes the initial state (scale 1) as a 3D identity transform at load: it is copied here because it
+   puts the element on its own layer, which changes how Chrome resamples the images inside. */
+.service-box-link, .blog-item {
+  transform: translate3d(0px, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg);
+  transform-style: preserve-3d;
+  transition: transform var(--motion-duration-ix-out) var(--ix-ease-default);
+}
+.service-box-link:hover, .blog-item:hover { transform: translate3d(0px, 0px, 0px) scale3d(1.05, 1.05, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); }
+
+/* Clinic tour gallery (a-25 / a-26): the dark "+" overlay is hidden until hover (fades in over 100ms),
+   and the photo zooms to 120% over 500ms. */
+.gallery-image-box .gallery-image-box-hover { display: none; } /* opacity stays 1 at rest, as a-26's first group leaves it */
+.gallery-image-box:hover .gallery-image-box-hover { display: flex; opacity: 1; animation: motion-fade-in var(--motion-duration-ix-fast) var(--ix-ease-in) both; }
+.gallery-image-box .gallery-image {
+  transform: translate3d(0px, 0px, 0px) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg);
+  transform-style: preserve-3d;
+  transition: transform var(--motion-duration-ix-out) var(--ix-ease-default);
+}
+.gallery-image-box:hover .gallery-image { transform: translate3d(0px, 0px, 0px) scale3d(1.2, 1.2, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg); }

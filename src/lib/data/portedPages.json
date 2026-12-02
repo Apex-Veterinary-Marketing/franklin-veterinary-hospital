@@ -1,0 +1,122 @@
+[
+ {
+  "route": "/contact-us",
+  "title": "Contact Us I Franklin Veterinary Hospital",
+  "description": "We Provide Exceptional Veterinary Care Services in Franklin, NC. Call or Visit Us Today!",
+  "h1": "Contact"
+ },
+ {
+  "route": "/dental-care/pet-dental-cleanings-in-franklin",
+  "title": "Dog & Cat Dental Cleanings In Franklin I Franklin Veterinary Hospital",
+  "description": "Do You Need A Dog Or Cat Teeth Cleaning In Franklin? We've Got  You Covered. Your Pet's Dental Health Our Top Priority.",
+  "h1": "Pet Dental Cleanings"
+ },
+ {
+  "route": "/dental-care/pet-teeth-extractions-in-franklin",
+  "title": "Pet Tooth Extractions In Franklin | Franklin Veterinary Hospital",
+  "description": "Affordable Pet Tooth Extractions Are Performed By Our Qualified Veterinarians In Franklin. Removing Visible Teeth Is A Simple Extraction. Call Us!",
+  "h1": "Pet Teeth Extractions"
+ },
+ {
+  "route": "/hours-of-operation",
+  "title": "Hours of Operation I Franklin Veterinary Hospital",
+  "description": "Check Out Our Hours Of Operations. We Provide Exceptional Veterinary Care Services in Franklin, NC. Call or Visit Us Today!",
+  "h1": "Hours Of Operation"
+ },
+ {
+  "route": "/how-did-we-do",
+  "title": "How Did We Do? I Franklin Veterinary Hospital",
+  "description": "Searched \"Vet Near Me\", Found Us, And Had A Great Experience? Let Everyone Else Know!",
+  "h1": "How Did We Do"
+ },
+ {
+  "route": "/meet-our-veterinary-team-in-franklin",
+  "title": "Meet Our Team | Dr. Frank Stagnitta, DVM & Team",
+  "description": "Dr. Stagnitta Is A Highly-rated, experienced, Doctor! Our Staff Treats Your Pet Like One Of Their Own. Call Us Today & Schedule Your Appointment.",
+  "h1": "About Us"
+ },
+ {
+  "route": "/pet-care",
+  "title": "Pet Care",
+  "description": "We Provide Exceptional Veterinary Care Services in Franklin, NC. Call or Visit Us Today!",
+  "h1": "Pet Care"
+ },
+ {
+  "route": "/products",
+  "title": "Products",
+  "description": "We Provide Exceptional Veterinary Care Services in Franklin, NC. Call or Visit Us Today!",
+  "h1": "Products"
+ },
+ {
+  "route": "/resources",
+  "title": "Resources",
+  "description": "We Provide Exceptional Veterinary Care Services in Franklin, NC. Call or Visit Us Today!",
+  "h1": "Resources"
+ },
+ {
+  "route": "/services/diagnostic-lab-in-franklin",
+  "title": "Pet Diagnostic Lab In Franklin, NC",
+  "description": "Looking For A Pet Diagnostic Lab In Franklin? We've Got You Covered! We Offer Affordable Veterinary Services. Call Us Today!",
+  "h1": "Pet Diagnostic Lab"
+ },
+ {
+  "route": "/services/heartworm-testing",
+  "title": "Heartworm Testing",
+  "description": "Looking For Dog or Cat Laser Therapy In Franklin? We've Got You Covered! We Offer Affordable Veterinary Services. Call Us Today & Schedule Your Pets Appointment!",
+  "h1": "Heartworm Testing"
+ },
+ {
+  "route": "/services/pet-digital-radiology-in-franklin",
+  "title": "Pet Digital Radiology In Franklin | Franklin Veterinary Hospital",
+  "description": "Looking For Dog or Cat Digital Radiology In Franklin? We've Got You Covered! We Offer Affordable Veterinary Services. Call Us Today & Schedule Your Pets Appointment!",
+  "h1": "Digital Radiology"
+ },
+ {
+  "route": "/services/pet-laser-therapy-franklin-nc",
+  "title": "Dog & Cat Laser Therapy In Franklin, NC I Franklin Veterinary Hospital",
+  "description": "Looking For Dog or Cat Laser Therapy In Franklin? We've Got You Covered! We Offer Affordable Veterinary Services. Call Us Today & Schedule Your Pets Appointment!",
+  "h1": "laser therapy"
+ },
+ {
+  "route": "/services/pet-vaccinations-in-franklin",
+  "title": "Puppy & Adult Pet Vaccinations In Franklin, NC | Franklin Veterinary Hospital",
+  "description": "Looking For Puppy Vaccinations In Franklin? We've Got You Covered! We Offer Affordable Veterinary Services. Call Us Today!",
+  "h1": "Vaccinations"
+ },
+ {
+  "route": "/services/pet-wellness-exams-in-franklin",
+  "title": "Pet Wellness Exams in Franklin, NC | Franklin Veterinary Hospital",
+  "description": "We Offer Affordable Pet Wellness Exams in Franklin, NC Which Can Be Essential to Preventative Pet Care. Call and Make an Appointment Today!",
+  "h1": "Wellness Exams"
+ },
+ {
+  "route": "/surgery/pet-dental-surgery-in-franklin",
+  "title": "Dog & Cat Dental Surgery In Franklin, NC",
+  "description": "Do You Need Dog Or Cat Dental Surgery In Franklin, GA? We've Got You Covered. We Have A Veterinarian Trained In Dentistry",
+  "h1": "dental Surgery"
+ },
+ {
+  "route": "/surgery/pet-internal-surgery-in-franklin",
+  "title": "Veterinary Internal Surgery In Franklin | Franklin Veterinary Hospital",
+  "description": "Looking For Veterinary Internal Surgery In Franklin? We've Got You Covered! We Offer Compassionate Veterinary Services. Call Us Today!",
+  "h1": "Internal Surgery"
+ },
+ {
+  "route": "/surgery/spay-neuter-in-franklin",
+  "title": "Spay & Neuter In Franklin, GA | Franklin Veterinary Hospital",
+  "description": "Looking For Spay Or Neuter Services In Franklin? We've Got You Covered! We Offer Low-Cost Veterinary Services. Call Us Today!",
+  "h1": "Spay & Neuter"
+ },
+ {
+  "route": "/veterinary-hospital-tour-in-franklin",
+  "title": "Clinic Tour I Franklin Veterinary Hospital",
+  "description": "Dr. Stagnitta Is A Highly-rated, experienced, Doctor! Our Office Is State Of The Art & Treats Your Pet Like One Of Their Own. Call Us Today & Schedule Your Appointment.",
+  "h1": "Clinic Tour"
+ },
+ {
+  "route": "/veterinary-services-in-franklin",
+  "title": "Our Services I Franklin Veterinary Hospital",
+  "description": "We Provide Exceptional Veterinary Care Services in Franklin, NC. Call or Visit Us Today!",
+  "h1": "Services"
+ }
+]

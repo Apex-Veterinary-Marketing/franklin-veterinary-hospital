@@ -1,31 +1,39 @@
 ---
-// With no published posts yet (a new site before its first automated post),
-// the page shows a "coming soon" note instead of an empty grid.
+// Blog list — exact replica of www.franklinvethospital.com/blog: the live page's own markup
+// (src/ported/blog-list.html, made by scripts/port-home.py) with the Webflow collection list's
+// items rendered from the blog collection (live order: newest first, all on one page).
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../../components/PageHeaderBanner.astro";
-import BlogGrid from "../../components/BlogGrid.astro";
-import { getAllPosts } from "../../lib/data/blog";
+import WfImage from "../../components/WfImage.astro";
+import html from "../../ported/blog-list.html?raw";
+import { getAllPosts, postHref } from "../../lib/data/blog";
+import { getSiteInfo } from "../../lib/data/site";
+import { withTrackingPhone } from "../../lib/utils/phone";
 
+const site = await getSiteInfo();
 const posts = await getAllPosts();
+const [before, after] = withTrackingPhone(html, site).split("<!--BLOG-ITEMS-->");
 ---
 
-<BaseLayout title="Our Blog" description="News and articles from our practice.">
-  <PageHeaderBanner heading="Our Blog" />
-  <div class="page-section">
-    {posts.length > 0 ? (
-      <BlogGrid posts={posts} />
-    ) : (
-      <div class="blog-coming-soon">
-        <h2 class="blog-coming-soon__heading">New articles coming soon</h2>
-        <p class="blog-coming-soon__text">We're putting together pet care tips and news from our team. Check back soon.</p>
-      </div>
-    )}
-  </div>
+<BaseLayout
+  title="Check Out Our Blog I Franklin Veterinary Hospital"
+  titleTemplate="full"
+  description="Stay Updated With The Latest News And Information In Veterinary Care In Franklin, NC. We Make Sure You're In The Know With Relevant And Informative Articles!"
+>
+  <Fragment set:html={before} />
+  {posts.map((post) => (
+    <div class="blog-item w-dyn-item" role="listitem">
+      {post.data.postThumbnail && (
+        <WfImage
+          src={post.data.postThumbnail}
+          class="blog-thumbnail"
+          sizes="(max-width: 479px) 90vw, (max-width: 991px) 44vw, (max-width: 1919px) 24vw, 288px"
+          widths={[500, 800, 1080, 1600, 2000, 2600, 3200]}
+        />
+      )}
+      <h2 class="blog-title">{post.data.name}</h2>
+      <div class="blog-summary">{post.data.postSummary}</div>
+      <a href={postHref(post)} class="button button-light w-button">Learn More</a>
+    </div>
+  ))}
+  <Fragment set:html={after} />
 </BaseLayout>
-
-<style>
-  .page-section { max-width: var(--container-max); margin-inline: auto; padding: var(--space-xl) var(--space-md); }
-  .blog-coming-soon { max-width: var(--container-max-narrow); margin-inline: auto; padding: var(--space-xl) var(--space-lg); text-align: center; background: var(--solid-bg); border-radius: var(--radius-lg); }
-  .blog-coming-soon__heading { margin: 0 0 var(--space-sm); color: var(--heading); font-family: var(--font-heading); }
-  .blog-coming-soon__text { margin: 0; color: var(--text-muted); }
-</style>

@@ -1,0 +1,3 @@
+# Cloudflare redirects (301). Keep in sync with astro.config.mjs "redirects".
+/services/pet-ultrasounds-in-franklin /veterinary-services-in-franklin 301
+/services/emergency-vet-care-in-franklin /resources 301
