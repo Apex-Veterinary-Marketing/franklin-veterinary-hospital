@@ -98,6 +98,10 @@ LINK_FIXES = {
     "https://franklinvethospital.com/www.seresto.com/": "https://www.seresto.com/",
     "https://franklinvethospital.com/www.oravet.com": "https://www.oravet.com",
 }
+# The "How did we do?" widget carries a second Yelp review column hidden with .hide (a different Yelp
+# listing, unreachable on the live site): it is left out (no visual change).
+for col in body.select(".rm-options-column-third.hide"):
+    col.decompose()
 for el in body.find_all(True):
     if el.get("href") in LINK_FIXES:
         el["href"] = LINK_FIXES[el["href"]]

@@ -95,7 +95,8 @@ export const siteInfo: SiteInfo = {
   cityState: "Franklin, NC",
   bookingUrl: "/contact-us",
   bookingLabel: "Contact Us",
-  hours: "<p>Mon, Weds, Thurs, &amp; Fri: 8:30 AM - 5:30 PM<br>Tues: 8:30 AM - 12:00 PM<br>Closed for lunch 1:00 - 2:00 PM</p>",
+  // Office hours exactly as the site footer shows them
+  hours: "<p>Mon, Weds, Thurs, &amp; Fri<br>8:30 AM - 5:30 PM<br>Tues<br>8:30 AM - 12:00 PM<br>Closed for Lunch<br>1:00 - 2:00 pm</p>",
   afterHours: "<p>Please call our main phone number at (828) 369-8080, or contact MedVet Animal Emergency Hospital, 677 Brevard Road, Asheville, NC 28806, (828) 665-4399, or South Asheville Veterinary Emergency &amp; Specialty, 1836 Hendersonville Road, Asheville, NC 28803, (828) 210-8285.</p>",
   openingHoursSpecification: [
     { dayOfWeek: ["Monday", "Wednesday", "Thursday", "Friday"], opens: "08:30", closes: "17:30" },
@@ -103,7 +104,8 @@ export const siteInfo: SiteInfo = {
   ],
   mapEmbedLink: "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d13051.589846251216!2d-83.3979047!3d35.1342323!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0xb3f03042349672c8!2sFranklin%20Veterinary%20Hospital%2C%20PA!5e0!3m2!1sen!2sgt!4v1628912616349!5m2!1sen!2sgt",
   googleReviewsLink: "https://search.google.com/local/writereview?placeid=ChIJ1RSR08IlWYgRyHKWNEIw8LM",
-  yelpReviewLink: "https://www.yelp.com/biz/franklin-veterinary-hospital-pa-franklin",
+  // the review widget's "Leave a review on YELP" button (the footer social icon links the Yelp listing page)
+  yelpReviewLink: "https://www.yelp.com/writeareview/biz/LGwsmNMynC2rfvUDlRwttQ?return_url=%2Fbiz%2FLGwsmNMynC2rfvUDlRwttQ&source=biz_details_war_button",
   googleWidgetId: "ChIJ1RSR08IlWYgRyHKWNEIw8LM",
   footerAbout: "Franklin Veterinary Hospital provides caring, down-to-earth, up-to-date veterinary care for dogs and cats in Franklin, NC.",
   gtmId: "GTM-N6X9PX83",
